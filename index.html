@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Identity Based Speaking — Why Smart People Collapse</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d1f;
+  --lav:#C4C9F0;
+  --purple:#C9AEED;
+  --lilac:#E8C6E8;
+  --ice:#C8DFF5;
+  --peach:#F5D8C8;
+  --peach2:#F5CBA7;
+  --lavcard:#D7C4F0;
+  --butter:#F5ECA8;
+  --mint:#ADE8D4;
+  --sky:#A8D4F5;
+  --midpur:#9B8EC4;
+  --rose:#D4A0C0;
+  --white:#fff;
+  --text:rgba(255,255,255,0.87);
+  --dim:rgba(255,255,255,0.5);
+}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--white);overflow-x:hidden}
+
+/* noise */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:.025;pointer-events:none;z-index:999}
+
+/* orbs */
+.orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+.orb1{width:700px;height:700px;top:-250px;left:-250px;background:radial-gradient(ellipse,rgba(196,201,240,.065),transparent 70%)}
+.orb2{width:600px;height:600px;bottom:-200px;right:-200px;background:radial-gradient(ellipse,rgba(232,198,232,.055),transparent 70%)}
+.orb3{width:500px;height:500px;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(173,232,212,.028),transparent 70%)}
+
+/* progress */
+#prog{position:fixed;top:0;left:0;height:2px;width:0%;background:linear-gradient(90deg,var(--lav),var(--purple),var(--mint));z-index:200;transition:width .15s}
+
+/* layout */
+.section{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:0 52px}
+@media(max-width:600px){.section{padding:0 22px}}
+
+/* ─ keyframes ─ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes bounce{0%,100%{transform:rotate(45deg) translateY(0)}50%{transform:rotate(45deg) translateY(5px)}}
+@keyframes drip{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(10px);opacity:.9}}
+@keyframes spinSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.08);opacity:1}}
+
+/* ════════════════════
+   HERO
+════════════════════ */
+#hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;justify-content:center;
+  position:relative;z-index:1;
+  max-width:860px;margin:0 auto;
+  padding:100px 52px 80px;
+}
+@media(max-width:600px){#hero{padding:80px 22px 60px}}
+
+.hero-kicker{
+  font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--midpur);margin-bottom:28px;
+  display:flex;align-items:center;gap:10px;
+  animation:fadeUp .8s ease both;
+}
+.hero-kicker::before{content:'';display:block;width:28px;height:1px;background:var(--midpur)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--lav);animation:pulse 2s ease-in-out infinite;margin-left:4px}
+
+.hero-h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(36px,5.5vw,68px);
+  font-weight:700;line-height:1.12;
+  margin-bottom:36px;
+  animation:fadeUp .8s .1s ease both;
+}
+.h1-sub{
+  display:block;
+  font-family:'DM Sans',sans-serif;
+  font-size:clamp(13px,1.6vw,16px);
+  font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--lav);margin-bottom:10px;
+  font-style:normal;
+}
+.h1-main{display:block;color:var(--white)}
+.h1-main em{font-style:italic;color:var(--rose)}
+
+.hero-desc{
+  font-size:17px;line-height:1.75;color:var(--dim);
+  max-width:500px;margin-bottom:52px;
+  animation:fadeUp .8s .2s ease both;
+}
+
+/* journey SVG strip */
+.hero-path{animation:fadeUp .8s .3s ease both;margin-bottom:52px;overflow:visible}
+
+.scroll-cue{
+  display:inline-flex;align-items:center;gap:12px;
+  font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(155,142,196,.4);cursor:pointer;
+  animation:fadeUp .8s .4s ease both;
+  transition:color .2s;
+}
+.scroll-cue:hover{color:rgba(155,142,196,.75)}
+.bounce-arrow{width:16px;height:16px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);animation:bounce 1.8s ease-in-out infinite}
+
+/* ════════════════════
+   CHAPTERS
+════════════════════ */
+.chapter{padding:100px 0 0;position:relative;z-index:1}
+.ch-eyebrow{display:flex;align-items:center;gap:10px;font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--midpur);margin-bottom:16px}
+.ch-eyebrow .num{font-family:'Playfair Display',serif;font-size:12px;color:rgba(155,142,196,.4)}
+.ch-h2{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,46px);font-weight:400;line-height:1.2;color:var(--white);margin-bottom:44px}
+.ch-h2 em{font-style:italic;color:var(--lav)}
+
+/* prose */
+.prose p{font-size:17px;line-height:2;color:var(--text);margin-bottom:32px}
+.prose p:last-child{margin-bottom:0}
+em.lav{font-style:normal;color:var(--lav)}
+em.rose{font-style:italic;color:var(--rose)}
+em.mint{font-style:normal;color:var(--mint)}
+strong{font-weight:600;color:var(--white)}
+
+/* recognition */
+.recognition{background:linear-gradient(140deg,rgba(196,201,240,.07),rgba(232,198,232,.04));border:1px solid rgba(196,201,240,.12);border-radius:24px;padding:44px 48px;margin:48px 0;position:relative;overflow:hidden}
+.recognition::before{content:'"';position:absolute;top:-28px;left:18px;font-family:'Playfair Display',serif;font-size:160px;color:rgba(196,201,240,.045);line-height:1;pointer-events:none}
+.recognition p{font-size:17px;line-height:1.95;color:rgba(255,255,255,.9);margin-bottom:20px;position:relative;z-index:1}
+.recognition p:last-child{margin-bottom:0}
+.recognition strong{color:var(--lav);font-weight:500}
+@media(max-width:600px){.recognition{padding:28px 26px}}
+
+/* pull */
+.pull{margin:52px 0;padding:36px 40px;border-radius:18px}
+.pull.purple{background:rgba(215,196,240,.06);border:1px solid rgba(215,196,240,.12)}
+.pull.peach{background:rgba(245,203,167,.06);border:1px solid rgba(245,203,167,.12)}
+.pull.mint{background:rgba(173,232,212,.05);border:1px solid rgba(173,232,212,.11)}
+.pull-bar{width:28px;height:2px;border-radius:1px;margin-bottom:20px}
+.pull.purple .pull-bar{background:var(--lavcard)}
+.pull.peach .pull-bar{background:var(--peach2)}
+.pull.mint .pull-bar{background:var(--mint)}
+.pull p{font-family:'Playfair Display',serif;font-size:clamp(19px,2.5vw,24px)!important;font-weight:400!important;font-style:italic;line-height:1.6!important;color:var(--white)!important;margin-bottom:0!important}
+@media(max-width:600px){.pull{padding:26px 24px}}
+
+/* scenario */
+.scenario{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:36px 40px;margin:44px 0}
+.stag{display:inline-block;font-size:9px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--midpur);border:1px solid rgba(155,142,196,.25);border-radius:20px;padding:4px 12px;margin-bottom:18px}
+.scenario p{font-size:16px!important;line-height:1.9!important;color:rgba(255,255,255,.72)!important;margin-bottom:0!important;font-style:italic}
+@media(max-width:600px){.scenario{padding:24px 22px}}
+
+/* analogy */
+.analogy{background:linear-gradient(135deg,rgba(245,236,168,.065),rgba(173,232,212,.03));border:1px solid rgba(245,236,168,.1);border-radius:18px;padding:36px 40px;margin:44px 0}
+.atag{font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--butter);margin-bottom:14px;display:block}
+.analogy p{font-size:16px!important;line-height:1.9!important;color:rgba(255,255,255,.85)!important;margin-bottom:14px!important}
+.analogy p:last-child{margin-bottom:0!important}
+@media(max-width:600px){.analogy{padding:24px 22px}}
+
+/* divider */
+.ch-div{display:flex;align-items:center;gap:16px;padding:80px 0 0;opacity:.15}
+.ch-div::before,.ch-div::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent)}
+.ch-div span{font-size:11px;color:var(--midpur)}
+
+/* ════════════════════
+   INFOGRAPHIC VISUALS
+════════════════════ */
+
+/* ─ BRAIN SPLIT ─ */
+.brain-cols{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:52px 0;border-radius:20px;overflow:hidden}
+@media(max-width:500px){.brain-cols{grid-template-columns:1fr}}
+.brain-col{padding:36px 32px;position:relative;overflow:hidden}
+.brain-col.thinking{background:rgba(173,232,212,.065)}
+.brain-col.survival{background:rgba(245,203,167,.065)}
+.brain-col::after{content:'';position:absolute;width:130px;height:130px;border-radius:50%;top:-45px;right:-35px;opacity:.08;pointer-events:none}
+.brain-col.thinking::after{background:var(--mint)}
+.brain-col.survival::after{background:var(--peach2)}
+.bc-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:18px}
+.brain-col.thinking .bc-icon{background:rgba(173,232,212,.1)}
+.brain-col.survival .bc-icon{background:rgba(245,203,167,.1)}
+.bc-tag{font-size:9px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;display:block}
+.brain-col.thinking .bc-tag{color:var(--mint)}
+.brain-col.survival .bc-tag{color:var(--peach2)}
+.bc-name{font-family:'Playfair Display',serif;font-size:21px;font-weight:400;color:var(--white);margin-bottom:14px;display:block;line-height:1.2}
+.brain-col p{font-size:14px!important;line-height:1.75!important;color:rgba(255,255,255,.62)!important;margin-bottom:0!important}
+.bc-badge{display:inline-block;margin-top:16px;font-size:10px;font-weight:500;padding:5px 12px;border-radius:20px;letter-spacing:.04em}
+.brain-col.thinking .bc-badge{background:rgba(173,232,212,.1);color:var(--mint)}
+.brain-col.survival .bc-badge{background:rgba(245,203,167,.1);color:var(--peach2)}
+
+/* ─ SWITCH ─ */
+.switch-row{display:flex;align-items:center;justify-content:center;gap:20px;margin:44px 0;flex-wrap:wrap}
+.sw-box{padding:24px 28px;border-radius:18px;width:190px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.sw-box.on{background:rgba(173,232,212,.06);border:1px solid rgba(173,232,212,.14)}
+.sw-box.off{background:rgba(245,203,167,.06);border:1px solid rgba(245,203,167,.14)}
+.sw-label{font-size:9px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.sw-box.on .sw-label{color:var(--mint)}
+.sw-box.off .sw-label{color:var(--peach2)}
+.sw-emoji{font-size:34px}
+.sw-text{font-size:13px;color:var(--dim);line-height:1.5}
+.sw-arrow{font-size:26px;color:rgba(155,142,196,.4);align-self:center;margin-bottom:8px}
+
+/* ─ FILE CABINET ─ */
+.file-cabinet{margin:52px 0;background:rgba(255,255,255,.022);border:1px solid rgba(255,255,255,.055);border-radius:20px;overflow:hidden}
+.fc-head-row{padding:26px 36px;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:14px}
+.fc-head-icon{font-size:26px}
+.fc-head-title{font-family:'Playfair Display',serif;font-size:19px;color:var(--white)}
+.fc-head-sub{font-size:13px;color:var(--dim);margin-top:2px}
+.fc-row{display:flex;align-items:center;gap:14px;padding:15px 36px;border-bottom:1px solid rgba(255,255,255,.035);transition:background .2s;cursor:default}
+.fc-row:last-child{border-bottom:none}
+.fc-row:hover{background:rgba(255,255,255,.025)}
+.fc-tab{width:8px;height:8px;border-radius:2px;flex-shrink:0;background:var(--rose)}
+.fc-name{font-size:14px;color:rgba(255,255,255,.72);flex:1;line-height:1.4}
+.fc-badge{font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:10px;background:rgba(212,160,192,.1);color:var(--rose);border:1px solid rgba(212,160,192,.18);white-space:nowrap}
+@media(max-width:600px){.fc-head-row{padding:20px 22px}.fc-row{padding:13px 22px}}
+
+/* ─ THERMOSTAT ─ */
+.thermo-wrap{display:flex;align-items:center;justify-content:center;gap:36px;margin:52px 0;flex-wrap:wrap}
+.therm{text-align:center}
+.therm-ring{width:138px;height:138px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 14px;position:relative}
+.therm-ring::before{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid}
+.therm.old .therm-ring::before{border-color:rgba(212,160,192,.35);background:rgba(212,160,192,.05)}
+.therm.now .therm-ring::before{border-color:rgba(173,232,212,.35);background:rgba(173,232,212,.05)}
+.therm-num{font-family:'Playfair Display',serif;font-size:42px;font-weight:700;line-height:1}
+.therm.old .therm-num{color:var(--rose)}
+.therm.now .therm-num{color:var(--mint)}
+.therm-unit{font-size:10px;color:var(--dim);margin-top:4px;letter-spacing:.06em}
+.therm-label{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.therm-desc{font-size:12px;color:rgba(255,255,255,.42);line-height:1.5;max-width:130px;margin:0 auto}
+.therm-vs{font-family:'Playfair Display',serif;font-size:28px;color:rgba(155,142,196,.35);font-style:italic;align-self:center;margin-bottom:28px}
+
+/* ─ GLASS VISUAL ─ */
+.glass-row{display:flex;align-items:flex-end;justify-content:center;gap:52px;margin:52px 0;flex-wrap:wrap}
+.glass-item{display:flex;flex-direction:column;align-items:center;gap:14px}
+.glass-svg-wrap{position:relative}
+.overflow-drops{position:absolute;top:-4px;left:50%;transform:translateX(-50%);display:flex;gap:5px}
+.drop{width:6px;height:6px;border-radius:50%;background:var(--lav);opacity:.5;animation:drip 1.4s ease-in-out infinite}
+.drop:nth-child(2){animation-delay:.35s}
+.drop:nth-child(3){animation-delay:.7s}
+.glass-lbl{font-family:'Playfair Display',serif;font-size:16px;color:var(--white);text-align:center}
+.glass-sub{font-size:11px;color:var(--dim);text-align:center;max-width:110px;line-height:1.55}
+.glass-or{font-family:'Playfair Display',serif;font-size:24px;color:rgba(155,142,196,.35);font-style:italic;align-self:center;margin-bottom:38px}
+
+/* ─ PATH STEPS ─ */
+.path-box{margin:52px 0;padding:36px 40px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:20px}
+.path-label{font-size:10px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:var(--midpur);margin-bottom:20px}
+.path-steps{display:flex;flex-direction:column;gap:0}
+.ps{display:flex;align-items:flex-start;gap:18px;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.ps:last-child{border-bottom:none;padding-bottom:0}
+.ps-ico{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;margin-top:2px}
+.ps-title{font-size:15px;font-weight:500;color:var(--white);margin-bottom:5px}
+.ps-body{font-size:13px;line-height:1.65;color:var(--dim)}
+@media(max-width:600px){.path-box{padding:24px 22px}}
+
+/* ════════════════════
+   CTA
+════════════════════ */
+.cta-zone{margin-top:100px;padding-top:80px;border-top:1px solid rgba(255,255,255,.05);position:relative;z-index:1}
+.cta-glow-bg{position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(196,201,240,.055),transparent 70%);pointer-events:none}
+.cta-eyebrow{font-size:10px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--midpur);margin-bottom:18px;display:block}
+.cta-h2{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,44px);font-weight:400;line-height:1.25;color:var(--white);margin-bottom:28px}
+.cta-h2 em{font-style:italic;color:var(--lav)}
+.cta-prose p{font-size:17px;line-height:1.9;color:var(--text);margin-bottom:24px}
+.cta-prose p:last-child{margin-bottom:0}
+
+.for-list{display:flex;flex-direction:column;gap:14px;margin:40px 0}
+.for-item{display:flex;align-items:flex-start;gap:14px}
+.for-mark{width:22px;height:22px;border-radius:50%;background:rgba(196,201,240,.07);border:1px solid rgba(196,201,240,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:9px;margin-top:2px;color:var(--lav)}
+.for-text{font-size:15px;line-height:1.65;color:var(--text)}
+.for-text strong{color:var(--lav);font-weight:500}
+
+.chal-box{background:linear-gradient(140deg,rgba(196,201,240,.08),rgba(201,174,237,.05),rgba(232,198,232,.04));border:1px solid rgba(196,201,240,.13);border-radius:24px;padding:44px 48px;margin:48px 0;position:relative;overflow:hidden}
+.chal-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--lav),var(--purple),var(--lilac));border-radius:24px 24px 0 0}
+.chal-tag{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--lav);margin-bottom:14px;display:block}
+.chal-title{font-family:'Playfair Display',serif;font-size:clamp(22px,3vw,30px);font-weight:400;color:var(--white);margin-bottom:16px;line-height:1.25}
+.chal-desc{font-size:16px;line-height:1.85;color:var(--text);margin-bottom:28px}
+.chal-phases{display:flex;flex-direction:column;gap:12px}
+.chal-ph{display:flex;align-items:flex-start;gap:12px;font-size:14px;line-height:1.55;color:rgba(255,255,255,.72)}
+.chal-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:7px}
+@media(max-width:600px){.chal-box{padding:28px 24px}}
+
+.btn-wrap{text-align:center;margin-top:56px}
+.cta-btn{display:inline-flex;flex-direction:column;align-items:center;gap:5px;background:linear-gradient(135deg,#C4C9F0,#C9AEED 50%,#E8C6E8);color:#0d0d1f;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;letter-spacing:.04em;padding:22px 56px 18px;border-radius:100px;border:none;cursor:pointer;text-decoration:none;transition:transform .25s,box-shadow .25s,filter .25s;box-shadow:0 0 60px rgba(196,201,240,.15),0 4px 24px rgba(196,201,240,.08);position:relative;overflow:hidden}
+.cta-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.2),transparent);opacity:0;transition:opacity .3s}
+.cta-btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 0 90px rgba(196,201,240,.25),0 8px 40px rgba(196,201,240,.16);filter:brightness(1.04)}
+.cta-btn:hover::before{opacity:1}
+.btn-main{font-size:15px;font-weight:600;letter-spacing:.05em}
+.btn-sub{font-size:11px;font-weight:400;opacity:.6}
+.btn-note{margin-top:14px;font-size:11px;color:rgba(255,255,255,.22);letter-spacing:.04em}
+
+/* reveals */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+.rv2{opacity:0;transform:translateY(16px);transition:opacity .65s .12s ease,transform .65s .12s ease}
+.rv2.in{opacity:1;transform:none}
+
+/* footer */
+.footer{max-width:860px;margin:80px auto 0;padding:28px 52px;border-top:1px solid rgba(255,255,255,.05);display:flex;justify-content:space-between;align-items:center;gap:16px}
+@media(max-width:600px){.footer{padding:24px 22px;flex-direction:column;gap:6px;text-align:center}}
+.footer-brand{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--midpur)}
+.footer-tag{font-size:11px;color:rgba(255,255,255,.2)}
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div id="prog"></div>
+
+<!-- ══════════════════════════
+     HERO
+══════════════════════════ -->
+<section id="hero">
+  <div class="hero-kicker">
+    Identity Based Speaking
+    <div class="live-dot"></div>
+  </div>
+
+  <h1 class="hero-h1">
+    <span class="h1-sub">Identity-Based-Speaking</span>
+    <span class="h1-main">Why smart people <em>collapse</em><br>under pressure and sound<br>weak in English</span>
+  </h1>
+
+  <p class="hero-desc">A visual journey through the real reason your voice goes quiet when the stakes go up — and what actually changes it.</p>
+
+  <!-- JOURNEY MAP SVG -->
+  <div class="hero-path">
+    <svg viewBox="0 0 780 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:780px;overflow:visible">
+      <defs>
+        <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="rgba(155,142,196,0.35)"/>
+        </marker>
+      </defs>
+      <path d="M55,60 C120,60 120,28 195,28 C270,28 270,88 345,88 C420,88 420,18 495,18 C570,18 570,75 645,75 C690,75 720,60 740,60"
+        stroke="rgba(155,142,196,0.22)" stroke-width="1.5" stroke-dasharray="4,7" fill="none" marker-end="url(#arr)"/>
+      <!-- Stops -->
+      <circle cx="55" cy="60" r="24" fill="rgba(173,232,212,0.07)" stroke="rgba(173,232,212,0.22)" stroke-width="1"/>
+      <text x="55" y="65.5" text-anchor="middle" font-size="17">🔍</text>
+      <text x="55" y="97" text-anchor="middle" font-size="8" fill="rgba(155,142,196,0.65)" font-family="DM Sans,sans-serif" letter-spacing="1">SEEN</text>
+
+      <circle cx="195" cy="28" r="24" fill="rgba(196,201,240,0.07)" stroke="rgba(196,201,240,0.22)" stroke-width="1"/>
+      <text x="195" y="33.5" text-anchor="middle" font-size="17">🧠</text>
+      <text x="195" y="65" text-anchor="middle" font-size="8" fill="rgba(155,142,196,0.65)" font-family="DM Sans,sans-serif" letter-spacing="1">2 BRAINS</text>
+
+      <circle cx="345" cy="88" r="24" fill="rgba(212,160,192,0.07)" stroke="rgba(212,160,192,0.22)" stroke-width="1"/>
+      <text x="345" y="93.5" text-anchor="middle" font-size="17">📁</text>
+      <text x="345" y="22" text-anchor="middle" font-size="8" fill="rgba(155,142,196,0.65)" font-family="DM Sans,sans-serif" letter-spacing="1">OLD FILES</text>
+
+      <circle cx="495" cy="18" r="24" fill="rgba(245,236,168,0.07)" stroke="rgba(245,236,168,0.22)" stroke-width="1"/>
+      <text x="495" y="23.5" text-anchor="middle" font-size="17">🌡️</text>
+      <text x="495" y="57" text-anchor="middle" font-size="8" fill="rgba(155,142,196,0.65)" font-family="DM Sans,sans-serif" letter-spacing="1">THERMOSTAT</text>
+
+      <circle cx="645" cy="75" r="24" fill="rgba(168,212,245,0.07)" stroke="rgba(168,212,245,0.22)" stroke-width="1"/>
+      <text x="645" y="80.5" text-anchor="middle" font-size="17">🥛</text>
+      <text x="645" y="18" text-anchor="middle" font-size="8" fill="rgba(155,142,196,0.65)" font-family="DM Sans,sans-serif" letter-spacing="1">THE GLASS</text>
+
+      <circle cx="740" cy="60" r="24" fill="rgba(245,203,167,0.1)" stroke="rgba(245,203,167,0.32)" stroke-width="1.5"/>
+      <text x="740" y="65.5" text-anchor="middle" font-size="17">✦</text>
+      <text x="740" y="97" text-anchor="middle" font-size="8" fill="rgba(155,142,196,0.65)" font-family="DM Sans,sans-serif" letter-spacing="1">CHANGES</text>
+    </svg>
+  </div>
+
+  <div class="scroll-cue" onclick="document.getElementById('s1').scrollIntoView({behavior:'smooth'})">
+    <div class="bounce-arrow"></div>
+    <span>Begin</span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════
+     S1 — RECOGNITION
+══════════════════════════ -->
+<div class="section" id="s1">
+<div class="chapter rv">
+  <div class="ch-eyebrow"><span class="num">01 —</span> Recognition</div>
+  <h2 class="ch-h2">Does <em>this sound</em> familiar?</h2>
+  <div class="prose"><p>I want to describe something to you. And I want you to tell me if this sounds familiar.</p></div>
+
+  <div class="recognition rv2">
+    <p>You're in a meeting. An important one. And you <strong>know</strong> your stuff. You prepared. You've done this a hundred times in lower-stakes situations. But the moment comes — maybe someone asks you a pointed question, maybe all eyes turn to you, maybe it's someone senior in the room — and something happens.</p>
+    <p>Your mind goes somewhere else. The words you had two minutes ago are just... not there. You hear yourself speaking but it doesn't sound like you. It sounds like a quieter, more uncertain version of you. And the worst part? Afterward, alone, the words come back perfectly. You replay the whole thing and think — <strong>why couldn't I just say that?</strong></p>
+    <p>If that's happened to you — you are not bad at English. And you are not bad at your job. Your brain did something very specific. And once I explain what it did, you will never see this the same way again.</p>
+  </div>
+</div>
+</div>
+
+<div class="section"><div class="ch-div"><span>✦</span></div></div>
+
+
+<!-- ══════════════════════════
+     S2 — TWO BRAINS
+══════════════════════════ -->
+<div class="section" id="s2">
+<div class="chapter rv">
+  <div class="ch-eyebrow"><span class="num">02 —</span> Your Brain Has Two Modes</div>
+  <h2 class="ch-h2">The two operating systems<br><em>running your voice</em></h2>
+
+  <div class="prose">
+    <p>Here is something about your brain that nobody explained to you in English class. And it's the most important thing I will ever tell you about communication.</p>
+    <p>Your brain runs on two completely different operating systems. At the same time. Every single day.</p>
+  </div>
+
+  <!-- BRAIN INFOGRAPHIC -->
+  <div class="brain-cols rv2">
+    <div class="brain-col thinking">
+      <div class="bc-icon">💡</div>
+      <span class="bc-tag">Operating System 1</span>
+      <span class="bc-name">The Thinking Brain</span>
+      <p>This is the part of you that is articulate, intelligent, prepared. It holds your vocabulary. It organizes your thoughts. It knows your content. It's the version of you that speaks well in relaxed conversations.</p>
+      <span class="bc-badge">Works great when you feel safe</span>
+    </div>
+    <div class="brain-col survival">
+      <div class="bc-icon">🛡️</div>
+      <span class="bc-tag">Operating System 2</span>
+      <span class="bc-name">The Survival Brain</span>
+      <p>This is older. Faster. And it has one job — to protect you from threat. It doesn't know the difference between a lion and a boardroom. It just knows: danger. And when it decides there's danger? It takes over.</p>
+      <span class="bc-badge">Takes over under pressure</span>
+    </div>
+  </div>
+
+  <!-- SWITCH INFOGRAPHIC -->
+  <div class="switch-row rv">
+    <div class="sw-box on">
+      <span class="sw-label">Safe moment</span>
+      <div class="sw-emoji">🟢</div>
+      <div class="sw-text">Thinking Brain online. Words flow. You sound like yourself.</div>
+    </div>
+    <div class="sw-arrow">→</div>
+    <div class="sw-box off">
+      <span class="sw-label">Pressure moment</span>
+      <div class="sw-emoji">🔴</div>
+      <div class="sw-text">Survival Brain fires. Thinking Brain goes offline. Words vanish.</div>
+    </div>
+  </div>
+
+  <div class="prose rv">
+    <p>Under normal conditions, your Thinking Brain is in charge. This is when you're at your best — clear, confident, yourself.</p>
+    <p>But the moment your Survival Brain detects a threat — and a high-stakes meeting absolutely counts as a threat to this part of your brain — it hits a switch. It floods your body with stress hormones. And your Thinking Brain, the one with all the words, all the preparation, all the intelligence — it goes partially offline.</p>
+  </div>
+
+  <div class="pull purple rv">
+    <div class="pull-bar"></div>
+    <p>Your vocabulary didn't disappear. Your Thinking Brain just got knocked out of the driver's seat at the exact moment you needed it most.</p>
+  </div>
+
+  <div class="prose rv">
+    <p>This is not a language problem. This is a brain architecture problem. And it happens to everyone — in their native language too. But when English is your second language, the Survival Brain has even more ammunition. Because somewhere along the way, it stored something.</p>
+  </div>
+</div>
+</div>
+
+<div class="section"><div class="ch-div"><span>✦</span></div></div>
+
+
+<!-- ══════════════════════════
+     S3 — OLD FILES
+══════════════════════════ -->
+<div class="section" id="s3">
+<div class="chapter rv">
+  <div class="ch-eyebrow"><span class="num">03 —</span> What Your Brain Is Protecting You From</div>
+  <h2 class="ch-h2">The <em>old files</em> your brain<br>never deleted</h2>
+
+  <div class="prose">
+    <p>Here's where it gets personal. And I need you to stay with me here.</p>
+    <p>Your Survival Brain doesn't just react to what's happening right now. It reacts to what happened before. It keeps a file. Every time you felt embarrassed speaking English. Every time someone corrected you in a way that felt humiliating. Every time you were in a meeting and felt invisible, or talked over, or like you couldn't keep up. Every time you thought — <em class="rose">I'm not smart enough for this room.</em></p>
+    <p>Your brain filed all of that under: <strong>Speaking English in high-stakes situations = threat.</strong></p>
+  </div>
+
+  <!-- FILE CABINET INFOGRAPHIC -->
+  <div class="file-cabinet rv2">
+    <div class="fc-head-row">
+      <div class="fc-head-icon">🗄️</div>
+      <div>
+        <div class="fc-head-title">Your Survival Brain's Filing Cabinet</div>
+        <div class="fc-head-sub">Memories that still fire today — even though you've changed</div>
+      </div>
+    </div>
+    <div class="fc-row">
+      <div class="fc-tab"></div>
+      <div class="fc-name">That time someone laughed at my pronunciation</div>
+      <div class="fc-badge">STILL ACTIVE</div>
+    </div>
+    <div class="fc-row">
+      <div class="fc-tab"></div>
+      <div class="fc-name">The meeting where I couldn't find the words fast enough</div>
+      <div class="fc-badge">STILL ACTIVE</div>
+    </div>
+    <div class="fc-row">
+      <div class="fc-tab"></div>
+      <div class="fc-name">"Your English is good… for a non-native"</div>
+      <div class="fc-badge">STILL ACTIVE</div>
+    </div>
+    <div class="fc-row">
+      <div class="fc-tab"></div>
+      <div class="fc-name">The moment I went blank and everyone was watching</div>
+      <div class="fc-badge">STILL ACTIVE</div>
+    </div>
+  </div>
+
+  <div class="scenario rv">
+    <span class="stag">Picture This</span>
+    <p>So now, years later, you walk into an important meeting. You've improved your English massively. You've taken courses. You've practiced. You're genuinely good. But the moment the pressure rises, your Survival Brain doesn't care about any of that. It opens the old file. It sees: high stakes + English + visibility = danger. And it does what it was always designed to do. It protects you. By shutting down the very part of you that could have saved you.</p>
+  </div>
+
+  <div class="pull peach rv">
+    <div class="pull-bar"></div>
+    <p>You weren't failing in that moment. You were being protected from an old threat by a brain that never got told the threat was gone.</p>
+  </div>
+</div>
+</div>
+
+<div class="section"><div class="ch-div"><span>✦</span></div></div>
+
+
+<!-- ══════════════════════════
+     S4 — THERMOSTAT
+══════════════════════════ -->
+<div class="section" id="s4">
+<div class="chapter rv">
+  <div class="ch-eyebrow"><span class="num">04 —</span> The Thermostat Nobody Told You About</div>
+  <h2 class="ch-h2">Why improvement<br><em>hits a ceiling</em></h2>
+
+  <div class="prose">
+    <p>There's another layer to this. And this one explains why even the people who improve dramatically still hit a ceiling at some point.</p>
+    <p>Think about a thermostat in your home. You set it to 20 degrees. The room warms up. But if it drops to 18, the thermostat kicks in and pulls it back up to 20. And if somehow it gets too hot — 25 degrees — the thermostat brings it back down. Always back to 20. That's its job. That's what it was set to.</p>
+    <p>Your identity works exactly the same way.</p>
+  </div>
+
+  <!-- THERMOSTAT INFOGRAPHIC -->
+  <div class="thermo-wrap rv2">
+    <div class="therm old">
+      <div class="therm-label">Identity Setting</div>
+      <div class="therm-ring">
+        <div class="therm-num">20°</div>
+        <div class="therm-unit">who you believe you are</div>
+      </div>
+      <div class="therm-desc">"I struggle under pressure. English is not really mine."</div>
+    </div>
+    <div class="therm-vs">≠</div>
+    <div class="therm now">
+      <div class="therm-label">Actual Ability</div>
+      <div class="therm-ring">
+        <div class="therm-num">35°</div>
+        <div class="therm-unit">who you actually are</div>
+      </div>
+      <div class="therm-desc">Skills, experience, intelligence, years of hard work.</div>
+    </div>
+  </div>
+
+  <div class="analogy rv">
+    <span class="atag">The Analogy</span>
+    <p>Deep inside, you have a setting for who you believe you are as a communicator in English. Maybe it's: <em class="rose">"I'm someone who struggles under pressure."</em> Or: <em class="rose">"I'm good one-on-one but not in groups."</em> Or simply: <em class="rose">"English is not really mine."</em></p>
+    <p>That setting is your thermostat. And no matter how many skills you add on top — vocabulary, frameworks, techniques — your behavior will always drift back to that setting when things get hard. Because your brain trusts the thermostat over the skills. The thermostat is identity. Skills are just tools. And a tool in the hands of someone who doesn't believe they deserve to use it will always underperform.</p>
+  </div>
+
+  <div class="prose rv">
+    <p>This is why you can have a brilliant conversation with a friend and then completely fall apart in the boardroom. It's not inconsistency. It's the thermostat. Low pressure — the skills work. High pressure — the thermostat kicks in and pulls performance back to the setting.</p>
+  </div>
+
+  <div class="pull mint rv">
+    <div class="pull-bar"></div>
+    <p>More skills don't change the thermostat setting. Only identity work changes the thermostat setting.</p>
+  </div>
+</div>
+</div>
+
+<div class="section"><div class="ch-div"><span>✦</span></div></div>
+
+
+<!-- ══════════════════════════
+     S5 — THE GLASS
+══════════════════════════ -->
+<div class="section" id="s5">
+<div class="chapter rv">
+  <div class="ch-eyebrow"><span class="num">05 —</span> The Glass That Is Too Small</div>
+  <h2 class="ch-h2">What most training<br><em>never addresses</em></h2>
+
+  <div class="prose">
+    <p>I want you to picture a glass of water. Now imagine you keep pouring more water into it — more vocabulary, more practice, more courses, more techniques. But the glass itself is tiny. What happens? Eventually, it overflows. The water doesn't stay. It can't. The glass wasn't built to hold it.</p>
+    <p>That glass is your container. And most communication training spends all its time on the water — adding more and more — without ever asking whether the glass is big enough to hold it under pressure.</p>
+  </div>
+
+  <!-- GLASS INFOGRAPHIC (SVG) -->
+  <div class="glass-row rv2">
+    <!-- Small glass -->
+    <div class="glass-item">
+      <div class="glass-svg-wrap">
+        <div class="overflow-drops">
+          <div class="drop"></div><div class="drop"></div><div class="drop"></div>
+        </div>
+        <svg width="90" height="130" viewBox="0 0 90 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs><clipPath id="c1"><path d="M18,12 L10,122 L80,122 L72,12 Z"/></clipPath></defs>
+          <!-- glass body -->
+          <path d="M18,12 L10,122 L80,122 L72,12 Z" stroke="rgba(255,255,255,0.13)" stroke-width="1.5" fill="rgba(255,255,255,0.02)"/>
+          <!-- water (overflowing) -->
+          <rect x="0" y="22" width="90" height="110" fill="rgba(196,201,240,0.3)" clip-path="url(#c1)"/>
+          <!-- water surface -->
+          <ellipse cx="45" cy="22" rx="27" ry="5" fill="rgba(196,201,240,0.45)"/>
+          <!-- labels -->
+          <text x="45" y="52" text-anchor="middle" font-size="7.5" fill="rgba(255,255,255,0.55)" font-family="DM Sans,sans-serif">VOCAB</text>
+          <text x="45" y="65" text-anchor="middle" font-size="7.5" fill="rgba(255,255,255,0.55)" font-family="DM Sans,sans-serif">FRAMEWORKS</text>
+          <text x="45" y="78" text-anchor="middle" font-size="7.5" fill="rgba(255,255,255,0.55)" font-family="DM Sans,sans-serif">COURSES</text>
+          <text x="45" y="91" text-anchor="middle" font-size="7.5" fill="rgba(255,255,255,0.55)" font-family="DM Sans,sans-serif">PRACTICE</text>
+          <text x="45" y="104" text-anchor="middle" font-size="7.5" fill="rgba(255,255,255,0.55)" font-family="DM Sans,sans-serif">MORE COURSES</text>
+        </svg>
+      </div>
+      <div class="glass-lbl">Small Container</div>
+      <div class="glass-sub">Skills overflow under pressure</div>
+    </div>
+
+    <div class="glass-or">vs</div>
+
+    <!-- Big glass -->
+    <div class="glass-item">
+      <div class="glass-svg-wrap">
+        <svg width="110" height="150" viewBox="0 0 110 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs><clipPath id="c2"><path d="M12,10 L5,140 L105,140 L98,10 Z"/></clipPath></defs>
+          <path d="M12,10 L5,140 L105,140 L98,10 Z" stroke="rgba(173,232,212,0.28)" stroke-width="1.5" fill="rgba(173,232,212,0.02)"/>
+          <!-- identity base -->
+          <rect x="0" y="100" width="110" height="50" fill="rgba(173,232,212,0.18)" clip-path="url(#c2)"/>
+          <!-- water mid -->
+          <rect x="0" y="50" width="110" height="55" fill="rgba(173,232,212,0.12)" clip-path="url(#c2)"/>
+          <!-- surface -->
+          <ellipse cx="55" cy="51" rx="38" ry="5" fill="rgba(173,232,212,0.25)"/>
+          <!-- skill labels -->
+          <text x="55" y="72" text-anchor="middle" font-size="7.5" fill="rgba(255,255,255,0.65)" font-family="DM Sans,sans-serif">VOCAB</text>
+          <text x="55" y="85" text-anchor="middle" font-size="7.5" fill="rgba(255,255,255,0.65)" font-family="DM Sans,sans-serif">FRAMEWORKS</text>
+          <!-- identity base label -->
+          <text x="55" y="116" text-anchor="middle" font-size="9" fill="rgba(173,232,212,0.85)" font-family="DM Sans,sans-serif" font-weight="600">IDENTITY</text>
+          <text x="55" y="129" text-anchor="middle" font-size="7.5" fill="rgba(173,232,212,0.55)" font-family="DM Sans,sans-serif">NERVOUS SYSTEM</text>
+          <!-- top space (room to hold) -->
+          <text x="55" y="30" text-anchor="middle" font-size="8" fill="rgba(173,232,212,0.4)" font-family="DM Sans,sans-serif">ROOM TO HOLD</text>
+        </svg>
+      </div>
+      <div class="glass-lbl" style="color:var(--mint)">Big Container</div>
+      <div class="glass-sub">Skills stay accessible under pressure</div>
+    </div>
+  </div>
+
+  <div class="prose rv">
+    <p>Your container is made of two things: <em class="lav">your nervous system's capacity to stay calm when pressure rises</em>, and <em class="lav">the identity you hold about yourself as a communicator.</em> When those two things are small, even the most impressive skill set will overflow the moment the stakes get high enough.</p>
+  </div>
+
+  <div class="pull purple rv">
+    <div class="pull-bar"></div>
+    <p>You don't need more water. You need a bigger glass. And nobody has been teaching you how to build the glass.</p>
+  </div>
+</div>
+</div>
+
+<div class="section"><div class="ch-div"><span>✦</span></div></div>
+
+
+<!-- ══════════════════════════
+     S6 — CLOSE
+══════════════════════════ -->
+<div class="section" id="s6">
+<div class="chapter rv">
+  <div class="ch-eyebrow"><span class="num">06 —</span> What This Means For You</div>
+  <h2 class="ch-h2">The right place<br><em>to start</em></h2>
+
+  <div class="prose">
+    <p>So here is what I want you to hear.</p>
+    <p>If you have spent years working on your English and you still feel like something is blocking you in the moments that count — you were not doing anything wrong. You were just solving the wrong layer of the problem. You were filling the glass. When the glass itself needed to grow.</p>
+    <p>The reason you go blank in meetings is not because your English is weak. It's because your Survival Brain decided that moment was dangerous — based on old files it never had the chance to delete.</p>
+    <p>The reason you hit a ceiling no matter how much you practice is not because you've reached your limit. It's because the thermostat was never updated to match who you've actually become.</p>
+    <p>And the reason more courses haven't fully fixed it is not because those courses were wrong. It's because they were teaching the water. Nobody taught you how to build a bigger glass.</p>
+  </div>
+
+  <!-- WHAT CHANGES — PATH INFOGRAPHIC -->
+  <div class="path-box rv2">
+    <div class="path-label">What actually changes things</div>
+    <div class="path-steps">
+      <div class="ps">
+        <div class="ps-ico" style="background:rgba(196,201,240,.07);border:1px solid rgba(196,201,240,.14)">🎯</div>
+        <div>
+          <div class="ps-title">Start with identity, not techniques</div>
+          <div class="ps-body">The thermostat sets the ceiling. Raise the thermostat first — before adding more skills on top.</div>
+        </div>
+      </div>
+      <div class="ps">
+        <div class="ps-ico" style="background:rgba(173,232,212,.07);border:1px solid rgba(173,232,212,.14)">⚡</div>
+        <div>
+          <div class="ps-title">Train the nervous system, not just the mind</div>
+          <div class="ps-body">Awareness alone is not enough. The body needs new patterns installed through repetition under real pressure.</div>
+        </div>
+      </div>
+      <div class="ps">
+        <div class="ps-ico" style="background:rgba(245,236,168,.07);border:1px solid rgba(245,236,168,.14)">🏟️</div>
+        <div>
+          <div class="ps-title">Use real life as the training ground</div>
+          <div class="ps-body">Practice rooms don't create the pressure that rewires the pattern. Real arenas do. The arena is the method.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="recognition rv">
+    <p>That is the work I do. And it is different from everything else you've tried — not because it's smarter, but because it starts in the right place. <strong>With you. With your nervous system. With the identity layer underneath all the skills you already have.</strong></p>
+    <p>Because you already have more than enough to say. You just need the container that's finally strong enough to let it out — exactly when it matters most.</p>
+  </div>
+</div>
+</div>
+
+
+<!-- ══════════════════════════
+     CTA
+══════════════════════════ -->
+<div class="section">
+<div class="cta-zone rv">
+  <div class="cta-glow-bg"></div>
+  <span class="cta-eyebrow">The Unmuted Voice Community · Skool</span>
+  <h2 class="cta-h2">This is where people like you<br><em>finally stop performing and start speaking.</em></h2>
+
+  <div class="cta-prose">
+    <p>You've spent years getting better at the language. You've taken courses, practiced, prepared. And still — the boardroom, the presentation, the high-stakes moment — something tightens. This community is built for the version of you that's already done the surface work and knows something deeper needs to move.</p>
+    <p>Inside, you'll find non-native English-speaking professionals — executives, entrepreneurs, salespeople, women leaders — who are done being smaller than they actually are. People who know they're capable. Who just need the container to match the capability.</p>
+  </div>
+
+  <div class="for-list">
+    <div class="for-item"><div class="for-mark">✓</div><div class="for-text">You're <strong>already impressive</strong> — but under pressure, something shuts off that shouldn't</div></div>
+    <div class="for-item"><div class="for-mark">✓</div><div class="for-text">You've tried techniques and frameworks — they work sometimes, and <strong>fail exactly when you need them most</strong></div></div>
+    <div class="for-item"><div class="for-mark">✓</div><div class="for-text">You know the gap between who you are in private and <strong>who shows up in public</strong> — and you want to close it</div></div>
+    <div class="for-item"><div class="for-mark">✓</div><div class="for-text">You're ready to work at the <strong>identity and nervous system level</strong> — not just add more vocabulary</div></div>
+  </div>
+
+  <div class="chal-box rv">
+    <span class="chal-tag">Start Here · 30 Days</span>
+    <h3 class="chal-title">The Unmuted Voice Challenge</h3>
+    <p class="chal-desc">The first thing you do when you join. Thirty days designed to move you from awareness into installation — so the identity shift isn't just intellectual. It becomes part of how you actually operate under pressure.</p>
+    <div class="chal-phases">
+      <div class="chal-ph"><div class="chal-dot" style="background:var(--lav)"></div><span><strong style="color:var(--lav)">Days 1–7:</strong> Awareness + Activation — identify the patterns, start dismantling the old files</span></div>
+      <div class="chal-ph"><div class="chal-dot" style="background:var(--mint)"></div><span><strong style="color:var(--mint)">Days 8–30:</strong> Repetition + Installation — build the container through real-world practice</span></div>
+      <div class="chal-ph"><div class="chal-dot" style="background:var(--butter)"></div><span><strong style="color:var(--butter)">Daily:</strong> Tools, community posts, accountability — the arena is your training ground</span></div>
+    </div>
+  </div>
+
+  <div class="btn-wrap">
+    <a href="https://www.skool.com/zenfluent-inner-circle/about" target="_blank" class="cta-btn">
+      <span class="btn-main">JOIN THE UNMUTED VOICE CHALLENGE</span>
+      <span class="btn-sub">$37/month · cancel anytime</span>
+    </a>
+    <p class="btn-note">Inside the Unmuted Voice Community on Skool</p>
+  </div>
+
+</div>
+</div>
+
+<footer class="footer">
+  <span class="footer-brand">Identity Based Speaking</span>
+  <span class="footer-tag">© Marija Meshkova</span>
+</footer>
+
+<script>
+// progress
+const prog = document.getElementById('prog');
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100;
+  prog.style.width = pct + '%';
+}, {passive:true});
+
+// scroll reveals
+const rvEls = document.querySelectorAll('.rv,.rv2');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); });
+}, {threshold:0.07});
+rvEls.forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
